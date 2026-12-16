@@ -1,98 +1,99 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Href, router } from 'expo-router';
+import { useState } from 'react';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+import { BottomNav, CategoryChips, colors, ConnectionNotice, FoodImage, Page, RecipeCard, SectionTitle } from '@/components/recipe-ui';
+import { useAppState } from '@/data/app-state';
 
 export default function HomeScreen() {
+  const { recipes, loading, error, retryConnection } = useAppState();
+  const [category, setCategory] = useState('All');
+  const featured = recipes[0];
+  const visibleRecipes = recipes.filter((recipe) => category === 'All' || recipe.category === category);
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <Page footer={<BottomNav active="Home" />}>
+      <View style={styles.top}>
+        <View>
+          <Text style={styles.eyebrow}>Hai, Chef! 👋</Text>
+          <Text style={styles.brand}>DAPUR BERSAMA</Text>
+          <Text style={styles.tagline}>Masak hangat. Berbagi cerita.</Text>
+        </View>
+        <Pressable onPress={() => router.push('/settings')} style={styles.notification}>
+          <Text style={styles.notificationGlyph}>♧</Text>
+        </Pressable>
+      </View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+      <Pressable onPress={() => router.push('/search')} style={styles.searchBar}>
+        <Text style={styles.searchGlyph}>⌕</Text>
+        <Text style={styles.searchPlaceholder}>Cari resep, bahan, atau chef...</Text>
+        <Text style={styles.filterGlyph}>☷</Text>
+      </Pressable>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+      {error ? (
+        <ConnectionNotice
+          message={error}
+          onRetry={error.includes('.env.local') ? undefined : () => {
+            void retryConnection().catch((refreshError: unknown) => Alert.alert('Gagal memuat data', refreshError instanceof Error ? refreshError.message : 'Silakan coba lagi.'));
+          }}
+        />
+      ) : null}
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+      {featured ? (
+        <Pressable onPress={() => router.push(`/recipe/${featured.id}` as Href)} style={styles.hero}>
+          <FoodImage source={featured.image} style={StyleSheet.absoluteFill} />
+          <View style={styles.heroShade} />
+          <View style={styles.heroCopy}>
+            <Text style={styles.heroTag}>RESEP PILIHAN MINGGU INI</Text>
+            <Text style={styles.heroTitle}>Rasa rumahan,{'\n'}cerita istimewa.</Text>
+            <Text style={styles.heroSubtitle}>{featured.title}</Text>
+            <View style={styles.heroButton}><Text style={styles.heroButtonText}>Lihat resep  →</Text></View>
+          </View>
+        </Pressable>
+      ) : (
+        <View style={styles.emptyHero}>
+          <Text style={styles.emptyTitle}>{loading ? 'Memuat resep...' : 'Mulai dari dapurmu'}</Text>
+          <Text style={styles.emptyText}>{loading ? 'Mengambil resep terbaru.' : 'Resep dari komunitas akan muncul di sini.'}</Text>
+          <Pressable onPress={() => router.push('/create')} style={styles.heroButton}><Text style={styles.heroButtonText}>＋ Buat resep</Text></Pressable>
+        </View>
+      )}
+
+      <View style={styles.categories}>
+        <SectionTitle title="Jelajahi kategori" action="Cari" onPress={() => router.push('/search')} />
+        <CategoryChips selected={category} onSelect={setCategory} />
+      </View>
+
+      <View style={styles.section}>
+        <SectionTitle title="Pilihan populer" action="Lihat semua" onPress={() => router.push('/search')} />
+        {visibleRecipes.slice(0, 4).map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} horizontal />)}
+        {!visibleRecipes.length && !loading ? <Text style={styles.emptyText}>Belum ada resep di kategori ini.</Text> : null}
+      </View>
+    </Page>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 },
+  eyebrow: { color: colors.muted, fontSize: 13 },
+  brand: { color: colors.purple, fontSize: 20, fontWeight: '900', letterSpacing: -0.5 },
+  tagline: { color: colors.muted, fontSize: 11 },
+  notification: { width: 46, height: 46, borderRadius: 16, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  notificationGlyph: { color: colors.purple, fontSize: 23 },
+  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 15, minHeight: 52, borderRadius: 18, backgroundColor: colors.surface },
+  searchGlyph: { fontSize: 25, color: colors.purple },
+  searchPlaceholder: { flex: 1, color: colors.muted, fontSize: 13 },
+  filterGlyph: { color: colors.purple, fontSize: 19 },
+  hero: { height: 220, borderRadius: 24, overflow: 'hidden', backgroundColor: colors.deepPurple, justifyContent: 'center' },
+  emptyHero: { height: 180, borderRadius: 24, overflow: 'hidden', backgroundColor: colors.deepPurple, justifyContent: 'center', alignItems: 'flex-start', paddingHorizontal: 20, gap: 8 },
+  heroShade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(39, 12, 52, 0.62)' },
+  heroCopy: { paddingHorizontal: 20, gap: 7, alignItems: 'flex-start' },
+  heroTag: { color: '#FFD18E', fontSize: 10, fontWeight: '800', letterSpacing: 1 },
+  heroTitle: { color: colors.white, fontSize: 27, fontWeight: '900', lineHeight: 30 },
+  heroSubtitle: { color: '#F6EAF7', fontSize: 12, maxWidth: '75%' },
+  heroButton: { backgroundColor: colors.orange, paddingHorizontal: 15, paddingVertical: 9, borderRadius: 16, marginTop: 4 },
+  heroButtonText: { color: colors.white, fontWeight: '800', fontSize: 12 },
+  emptyTitle: { color: colors.white, fontSize: 21, fontWeight: '900' },
+  emptyText: { color: colors.muted, fontSize: 12 },
+  categories: { gap: 12 },
+  section: { gap: 11, paddingBottom: 6 },
 });
