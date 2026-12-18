@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 
 import { colors, Field, Page, PrimaryButton, TopBar } from '@/components/recipe-ui';
 import { useAppState } from '@/data/app-state';
@@ -61,7 +62,9 @@ export default function SettingsScreen() {
         <PrimaryButton title={saving ? 'Menyimpan...' : 'Perbarui kata sandi'} onPress={() => void submitPasswordChange()} />
       </View>
       <View style={styles.about}>
-        <Text style={styles.appIcon}>🍲</Text>
+        <View style={styles.appIcon}>
+          <Image source={require('@/assets/images/icon/Home-icon.png')} style={styles.appIconImage} contentFit="contain" />
+        </View>
         <View style={{ flex: 1 }}><Text style={styles.aboutTitle}>Dapur Bersama</Text><Text style={styles.aboutText}>Komunitas resep · versi 1.0.0</Text></View>
         <Text onPress={() => Alert.alert('Dapur Bersama', 'Temukan dan bagikan resep rumahan bersama komunitas.')} style={styles.info}>ⓘ</Text>
       </View>
@@ -79,7 +82,8 @@ const styles = StyleSheet.create({
   appearanceText: { color: colors.muted, fontWeight: '700', fontSize: 12 },
   appearanceTextActive: { color: colors.white },
   about: { backgroundColor: colors.surface, borderRadius: 19, padding: 15, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  appIcon: { fontSize: 25, backgroundColor: colors.lavender, padding: 8, borderRadius: 13, overflow: 'hidden' },
+  appIcon: { width: 44, height: 44, backgroundColor: colors.lavender, borderRadius: 13, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  appIconImage: { width: 28, height: 28 },
   aboutTitle: { color: colors.text, fontWeight: '900', fontSize: 14 },
   aboutText: { color: colors.muted, fontSize: 11 },
   info: { color: colors.purple, fontSize: 20 },

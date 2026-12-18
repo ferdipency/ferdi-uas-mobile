@@ -73,20 +73,29 @@ export function TopBar({ title, back = true, action }: { title: string; back?: b
 }
 
 export function BottomNav({ active }: { active: string }) {
-  const tabs: { label: string; glyph: string; route: Href }[] = [
-    { label: 'Home', glyph: '⌂', route: '/' },
-    { label: 'Search', glyph: '⌕', route: '/search' },
-    { label: 'Buat', glyph: '+', route: '/create' },
-    { label: 'Favorit', glyph: '▣', route: '/favorites' },
-    { label: 'Profil', glyph: '♙', route: '/profile' },
+  const tabs: { label: string; icon: number; route: Href }[] = [
+    { label: 'Home', icon: require('@/assets/images/icon/Home-icon.png'), route: '/' },
+    { label: 'Search', icon: require('@/assets/images/icon/Search-Icon.png'), route: '/search' },
+    { label: 'Buat', icon: require('@/assets/images/icon/Add-Icon.png'), route: '/create' },
+    { label: 'Favorit', icon: require('@/assets/images/icon/Favorit-Icon.png'), route: '/favorites' },
+    { label: 'Profil', icon: require('@/assets/images/icon/Profile.png'), route: '/profile' },
   ];
   return (
     <View style={styles.bottomBar}>
       {tabs.map((tab) => {
         const selected = active === tab.label;
         return (
-          <Pressable key={tab.label} onPress={() => router.push(tab.route)} style={styles.tab} accessibilityRole="button">
-            <Text style={[styles.tabGlyph, selected && styles.selectedTabGlyph]}>{tab.glyph}</Text>
+          <Pressable
+            key={tab.label}
+            onPress={() => router.push(tab.route)}
+            style={[styles.tab, selected && styles.activeTab]}
+            accessibilityRole="button"
+            accessibilityState={{ selected }}>
+            <Image
+              source={tab.icon}
+              style={[styles.tabIcon, tab.label === 'Buat' && styles.createTabIcon]}
+              contentFit="contain"
+            />
             <Text style={[styles.tabLabel, selected && styles.selectedTabLabel]}>{tab.label}</Text>
           </Pressable>
         );
@@ -214,10 +223,11 @@ const styles = StyleSheet.create({
   backGlyph: { color: colors.purple, fontSize: 32, lineHeight: 35, marginTop: -4, ...font },
   topTitle: { flex: 1, color: colors.text, fontSize: 18, fontWeight: '800', ...font },
   topSpacer: { width: 42 },
-  bottomBar: { width: '100%', maxWidth: 520, alignSelf: 'center', flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.surface, borderTopColor: colors.line, borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 9, paddingBottom: 8 },
-  tab: { flex: 1, alignItems: 'center', gap: 2 },
-  tabGlyph: { color: colors.muted, fontSize: 23, height: 27, ...font },
-  selectedTabGlyph: { color: colors.purple, fontWeight: '800' },
+  bottomBar: { width: '100%', maxWidth: 520, alignSelf: 'center', flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.surface, borderTopColor: colors.line, borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 8, paddingTop: 8, paddingBottom: 8 },
+  tab: { flex: 1, minHeight: 58, marginHorizontal: 3, borderRadius: 18, alignItems: 'center', justifyContent: 'center', gap: 3 },
+  activeTab: { backgroundColor: colors.lavender },
+  tabIcon: { width: 24, height: 24 },
+  createTabIcon: { width: 34, height: 34 },
   tabLabel: { color: colors.muted, fontSize: 10, ...font },
   selectedTabLabel: { color: colors.purple, fontWeight: '700' },
   primaryButton: { minHeight: 50, backgroundColor: colors.purple, borderRadius: 18, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 18 },

@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar, BottomNav, colors, Page, RecipeCard, SectionTitle, Title, uiStyles } from '@/components/recipe-ui';
 import { useAppState } from '@/data/app-state';
@@ -12,7 +13,9 @@ export default function ProfileScreen() {
     <Page footer={<BottomNav active="Profil" />}>
       <View style={styles.header}>
         <Title subtitle="Kumpulan cerita dari dapurmu">Profil Chef</Title>
-        <Text onPress={() => router.push('/settings')} style={styles.settings}>⚙</Text>
+        <Pressable onPress={() => router.push('/settings')} style={styles.settings} accessibilityRole="button" accessibilityLabel="Pengaturan">
+          <Image source={require('@/assets/images/icon/Settings-icon.png')} style={styles.settingsIcon} contentFit="contain" />
+        </Pressable>
       </View>
       <View style={styles.profileCard}>
         <Avatar label={profileName || 'Chef'} size={76} />
@@ -40,7 +43,8 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  settings: { color: colors.purple, fontSize: 24, padding: 8 },
+  settings: { width: 44, height: 44, borderRadius: 15, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  settingsIcon: { width: 24, height: 24 },
   profileCard: { alignItems: 'center', gap: 11, padding: 20, borderRadius: 24, backgroundColor: colors.surface },
   name: { color: colors.text, fontSize: 20, fontWeight: '900' },
   bio: { color: colors.muted, textAlign: 'center', lineHeight: 20, fontSize: 13, paddingHorizontal: 12 },

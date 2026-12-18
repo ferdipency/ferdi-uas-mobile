@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image } from 'expo-image';
 
 import { BottomNav, CategoryChips, colors, Page, RecipeCard, Title } from '@/components/recipe-ui';
 import { useAppState } from '@/data/app-state';
@@ -23,7 +24,7 @@ export default function SearchScreen() {
     <Page footer={<BottomNav active="Search" />}>
       <Title subtitle="Temukan hidangan untuk suasana hatimu">Cari Resep</Title>
       <View style={styles.searchField}>
-        <Text style={styles.searchIcon}>⌕</Text>
+        <Image source={require('@/assets/images/icon/Search-Icon.png')} style={styles.searchIcon} contentFit="contain" />
         <TextInput value={query} onChangeText={setQuery} placeholder="Nama resep atau bahan..." placeholderTextColor={colors.muted} style={styles.input} />
         {query ? <Pressable onPress={() => setQuery('')}><Text style={styles.clear}>×</Text></Pressable> : null}
       </View>
@@ -59,7 +60,7 @@ export default function SearchScreen() {
 
 const styles = StyleSheet.create({
   searchField: { minHeight: 52, borderRadius: 17, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 13, gap: 9 },
-  searchIcon: { color: colors.purple, fontSize: 24 },
+  searchIcon: { width: 24, height: 24 },
   input: { flex: 1, color: colors.text, fontSize: 14 },
   clear: { color: colors.muted, fontSize: 24 },
   filterPanel: { padding: 14, gap: 10, backgroundColor: colors.surface, borderRadius: 18 },

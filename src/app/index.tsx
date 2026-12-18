@@ -1,6 +1,7 @@
 import { Href, router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 
 import { BottomNav, CategoryChips, colors, ConnectionNotice, FoodImage, Page, RecipeCard, SectionTitle } from '@/components/recipe-ui';
 import { useAppState } from '@/data/app-state';
@@ -20,14 +21,13 @@ export default function HomeScreen() {
           <Text style={styles.tagline}>Masak hangat. Berbagi cerita.</Text>
         </View>
         <Pressable onPress={() => router.push('/settings')} style={styles.notification}>
-          <Text style={styles.notificationGlyph}>♧</Text>
+          <Image source={require('@/assets/images/icon/Settings-icon.png')} style={styles.notificationIcon} contentFit="contain" />
         </Pressable>
       </View>
 
       <Pressable onPress={() => router.push('/search')} style={styles.searchBar}>
-        <Text style={styles.searchGlyph}>⌕</Text>
+        <Image source={require('@/assets/images/icon/Search-Icon.png')} style={styles.searchGlyph} contentFit="contain" />
         <Text style={styles.searchPlaceholder}>Cari resep, bahan, atau chef...</Text>
-        <Text style={styles.filterGlyph}>☷</Text>
       </Pressable>
 
       {error ? (
@@ -78,11 +78,10 @@ const styles = StyleSheet.create({
   brand: { color: colors.purple, fontSize: 20, fontWeight: '900', letterSpacing: -0.5 },
   tagline: { color: colors.muted, fontSize: 11 },
   notification: { width: 46, height: 46, borderRadius: 16, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  notificationGlyph: { color: colors.purple, fontSize: 23 },
+  notificationIcon: { width: 24, height: 24 },
   searchBar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 15, minHeight: 52, borderRadius: 18, backgroundColor: colors.surface },
-  searchGlyph: { fontSize: 25, color: colors.purple },
+  searchGlyph: { width: 25, height: 25 },
   searchPlaceholder: { flex: 1, color: colors.muted, fontSize: 13 },
-  filterGlyph: { color: colors.purple, fontSize: 19 },
   hero: { height: 220, borderRadius: 24, overflow: 'hidden', backgroundColor: colors.deepPurple, justifyContent: 'center' },
   emptyHero: { height: 180, borderRadius: 24, overflow: 'hidden', backgroundColor: colors.deepPurple, justifyContent: 'center', alignItems: 'flex-start', paddingHorizontal: 20, gap: 8 },
   heroShade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(39, 12, 52, 0.62)' },
