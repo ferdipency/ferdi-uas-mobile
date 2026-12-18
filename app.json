@@ -29,6 +29,7 @@
         "expo-image-picker",
         {
           "photosPermission": "Izinkan Dapur Bersama mengakses foto untuk ditambahkan ke resep.",
+          "cameraPermission": "Izinkan Dapur Bersama menggunakan kamera untuk foto profil.",
           "microphonePermission": false
         }
       ],

@@ -193,7 +193,24 @@ export function SectionTitle({ title, action, onPress }: { title: string; action
   );
 }
 
-export function Avatar({ label, size = 44 }: { label: string; size?: number }) {
+export function Avatar({ label, size = 44, source }: { label: string; size?: number; source?: string | null }) {
+  const builtinAvatars: Record<string, number> = {
+    'builtin:default': require('@/assets/images/Wajah/PP Default.png'),
+    'builtin:1': require('@/assets/images/Wajah/1.png'),
+    'builtin:2': require('@/assets/images/Wajah/2.png'),
+    'builtin:3': require('@/assets/images/Wajah/3.png'),
+    'builtin:4': require('@/assets/images/Wajah/4.png'),
+    'builtin:5': require('@/assets/images/Wajah/5.png'),
+    'builtin:6': require('@/assets/images/Wajah/6.png'),
+    'builtin:7': require('@/assets/images/Wajah/7.png'),
+    'builtin:8': require('@/assets/images/Wajah/8.png'),
+  };
+  if (source?.startsWith('builtin:')) {
+    return <Image source={builtinAvatars[source] ?? builtinAvatars['builtin:default']} style={[{ width: size, height: size, borderRadius: size / 2 }]} contentFit="cover" />;
+  }
+  if (source) {
+    return <Image source={{ uri: source }} style={[{ width: size, height: size, borderRadius: size / 2 }]} contentFit="cover" />;
+  }
   const initials = label.split(' ').map((part) => part[0]).slice(0, 2).join('').toUpperCase();
   return <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2 }]}><Text style={styles.avatarText}>{initials}</Text></View>;
 }

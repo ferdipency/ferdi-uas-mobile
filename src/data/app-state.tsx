@@ -66,7 +66,8 @@ type AppState = {
   deleteRecipe: (id: string) => Promise<void>;
   profileName: string;
   profileBio: string;
-  updateProfile: (name: string, bio: string) => Promise<void>;
+  profileAvatarUrl: string | null;
+  updateProfile: (name: string, bio: string, imageAsset?: ImagePickerAsset | null, builtinAvatar?: string | null) => Promise<void>;
   changePassword: (current: string, next: string) => Promise<void>;
 };
 
@@ -90,6 +91,7 @@ export function AppProvider({ children }: PropsWithChildren) {
   const [session, setSession] = useState<Session | null>(null);
   const [profileName, setProfileName] = useState('');
   const [profileBio, setProfileBio] = useState('');
+  const [profileAvatarUrl, setProfileAvatarUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const [error, setError] = useState<string | null>(
     isSupabaseConfigured
@@ -111,11 +113,13 @@ export function AppProvider({ children }: PropsWithChildren) {
       ]);
       setProfileName(profile.display_name);
       setProfileBio(profile.bio);
+      setProfileAvatarUrl(profile.avatar_url ?? 'builtin:default');
       setFavoriteIds(collections.favoriteIds);
       setLikedIds(collections.likedIds);
     } else {
       setProfileName('');
       setProfileBio('');
+      setProfileAvatarUrl(null);
       setFavoriteIds([]);
       setLikedIds([]);
     }
@@ -243,15 +247,42 @@ export function AppProvider({ children }: PropsWithChildren) {
     },
     profileName,
     profileBio,
-    updateProfile: async (name, bio) => {
+    profileAvatarUrl,
+    updateProfile: async (name, bio, imageAsset, builtinAvatar) => {
       const currentUser = getUserRequired(session?.user ?? null);
+      let avatarUrl: string | null | undefined;
+      if (imageAsset) {
+        const mimeType = imageAsset.mimeType ?? 'image/jpeg';
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(mimeType)) {
+          throw new Error('Gunakan foto JPG, PNG, atau WEBP.');
+        }
+        const extension = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : 'jpg';
+        const uploadedPath = `${currentUser.id}/pp-by-device/${Date.now()}.${extension}`;
+        const response = await fetch(imageAsset.uri);
+        if (!response.ok) throw new Error('Foto tidak dapat dibaca dari perangkat.');
+        const bytes = await response.arrayBuffer();
+        const supabase = getSupabaseClient();
+        const { error: uploadError } = await supabase.storage
+          .from('profile-avatars')
+          .upload(uploadedPath, bytes, { contentType: mimeType, upsert: true });
+        if (uploadError) throw uploadError;
+        avatarUrl = supabase.storage.from('profile-avatars').getPublicUrl(uploadedPath).data.publicUrl;
+      } else if (builtinAvatar) {
+        avatarUrl = builtinAvatar;
+      }
       const { error: profileError } = await getSupabaseClient()
         .from('profiles')
-        .update({ display_name: name, bio, updated_at: new Date().toISOString() })
+        .update({
+          display_name: name,
+          bio,
+          ...(avatarUrl !== undefined ? { avatar_url: avatarUrl } : {}),
+          updated_at: new Date().toISOString(),
+        })
         .eq('id', currentUser.id);
       if (profileError) throw profileError;
       setProfileName(name);
       setProfileBio(bio);
+      if (avatarUrl !== undefined) setProfileAvatarUrl(avatarUrl);
     },
     changePassword: async (current, next) => {
       const currentUser = getUserRequired(session?.user ?? null);
@@ -272,6 +303,7 @@ export function AppProvider({ children }: PropsWithChildren) {
     loadComments,
     profileBio,
     profileName,
+    profileAvatarUrl,
     recipes,
     retryConnection,
     refreshRecipes,

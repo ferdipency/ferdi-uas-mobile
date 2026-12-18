@@ -6,7 +6,7 @@ import { Avatar, BottomNav, colors, Page, RecipeCard, SectionTitle, Title, uiSty
 import { useAppState } from '@/data/app-state';
 
 export default function ProfileScreen() {
-  const { recipes, profileName, profileBio, user, loading } = useAppState();
+  const { recipes, profileName, profileBio, profileAvatarUrl, user, loading } = useAppState();
   const myRecipes = recipes.filter((recipe) => recipe.ownerId === user?.id);
 
   return (
@@ -18,7 +18,7 @@ export default function ProfileScreen() {
         </Pressable>
       </View>
       <View style={styles.profileCard}>
-        <Avatar label={profileName || 'Chef'} size={76} />
+        <Avatar label={profileName || 'Chef'} size={76} source={profileAvatarUrl} />
         <Text style={styles.name}>{profileName || 'Profil Chef'}</Text>
         <Text style={styles.bio}>{profileBio || 'Masuk untuk melihat profil dan resep milikmu.'}</Text>
         <View style={styles.stats}>
