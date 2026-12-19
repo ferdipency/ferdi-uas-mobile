@@ -2,9 +2,9 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, Field, Page, PrimaryButton, TopBar } from '@/components/recipe-ui';
+import { colors, Field, getBuiltinAvatarSource, Page, PrimaryButton, TopBar } from '@/components/recipe-ui';
 import { useAppState } from '@/data/app-state';
 
 export default function EditProfileScreen() {
@@ -19,19 +19,41 @@ export default function EditProfileScreen() {
   const [saving, setSaving] = useState(false);
 
   const builtinAvatars = [
-    { id: 'builtin:default', source: require('@/assets/images/Wajah/PP Default.png') },
-    { id: 'builtin:1', source: require('@/assets/images/Wajah/1.png') },
-    { id: 'builtin:2', source: require('@/assets/images/Wajah/2.png') },
-    { id: 'builtin:3', source: require('@/assets/images/Wajah/3.png') },
-    { id: 'builtin:4', source: require('@/assets/images/Wajah/4.png') },
-    { id: 'builtin:5', source: require('@/assets/images/Wajah/5.png') },
-    { id: 'builtin:6', source: require('@/assets/images/Wajah/6.png') },
-    { id: 'builtin:7', source: require('@/assets/images/Wajah/7.png') },
-    { id: 'builtin:8', source: require('@/assets/images/Wajah/8.png') },
+    { id: 'builtin:default' },
+    { id: 'builtin:1' },
+    { id: 'builtin:2' },
+    { id: 'builtin:3' },
+    { id: 'builtin:4' },
+    { id: 'builtin:5' },
+    { id: 'builtin:6' },
+    { id: 'builtin:7' },
+    { id: 'builtin:8' },
   ];
 
   const pickPhoto = async (camera: boolean) => {
     try {
+      if (Platform.OS === 'web' && !camera) {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/jpeg,image/png,image/webp';
+        input.onchange = () => {
+          const file = input.files?.[0];
+          if (!file) return;
+          setImageAsset({
+            uri: URL.createObjectURL(file),
+            width: 1,
+            height: 1,
+            mimeType: file.type || 'image/jpeg',
+            fileName: file.name,
+            fileSize: file.size,
+          });
+          setBuiltinAvatar(null);
+          setError('');
+        };
+        input.click();
+        return;
+      }
+
       const permission = camera
         ? await ImagePicker.requestCameraPermissionsAsync()
         : await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -90,21 +112,15 @@ export default function EditProfileScreen() {
           {imageAsset ? (
             <Image source={{ uri: imageAsset.uri }} style={styles.preview} contentFit="cover" />
           ) : builtinAvatar ? (
-            <Image
-              source={builtinAvatars.find((avatar) => avatar.id === builtinAvatar)?.source ?? builtinAvatars[0].source}
-              style={styles.preview}
-              contentFit="cover"
-            />
+            <Image source={getBuiltinAvatarSource(builtinAvatar)} style={styles.preview} contentFit="cover" />
           ) : profileAvatarUrl ? (
-            <Image
-              source={profileAvatarUrl.startsWith('builtin:')
-                ? builtinAvatars.find((avatar) => avatar.id === profileAvatarUrl)?.source ?? builtinAvatars[0].source
-                : { uri: profileAvatarUrl }}
-              style={styles.preview}
-              contentFit="cover"
-            />
+            profileAvatarUrl.startsWith('builtin:') ? (
+              <Image source={getBuiltinAvatarSource(profileAvatarUrl)} style={styles.preview} contentFit="cover" />
+            ) : (
+              <Image source={{ uri: profileAvatarUrl }} style={styles.preview} contentFit="cover" />
+            )
           ) : (
-            <Image source={builtinAvatars[0].source} style={styles.preview} contentFit="cover" />
+            <Image source={getBuiltinAvatarSource('builtin:default')} style={styles.preview} contentFit="cover" />
           )}
         </View>
         <View style={styles.photoActions}>
@@ -125,7 +141,11 @@ export default function EditProfileScreen() {
             style={[styles.avatarChoice, builtinAvatar === avatar.id && styles.avatarChoiceActive]}
             accessibilityRole="button"
             accessibilityLabel={`Pilih foto bawaan ${avatar.id}`}>
-            <Image source={avatar.source} style={styles.avatarChoiceImage} contentFit="cover" />
+            <Image
+              source={getBuiltinAvatarSource(avatar.id)}
+              style={styles.avatarChoiceImage}
+              contentFit="cover"
+            />
           </Pressable>
         ))}
       </View>
@@ -142,12 +162,12 @@ const styles = StyleSheet.create({
   error: { color: colors.red, fontSize: 12 },
   avatarSection: { alignItems: 'center', gap: 12 },
   previewWrap: { width: 112, height: 112, borderRadius: 56, overflow: 'hidden', backgroundColor: colors.lavender },
-  preview: { width: '100%', height: '100%' },
+  preview: { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' },
   photoActions: { width: '100%', flexDirection: 'row', gap: 10 },
   photoButton: { flex: 1, paddingHorizontal: 8 },
   avatarTitle: { color: colors.text, fontSize: 14, fontWeight: '800', marginBottom: -4 },
   avatarGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' },
   avatarChoice: { width: 66, height: 66, borderRadius: 33, borderWidth: 3, borderColor: 'transparent', overflow: 'hidden' },
   avatarChoiceActive: { borderColor: colors.purple },
-  avatarChoiceImage: { width: '100%', height: '100%' },
+  avatarChoiceImage: { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' },
 });

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 
 import { Avatar, BottomNav, colors, Page, RecipeCard, SectionTitle, Title, uiStyles } from '@/components/recipe-ui';
 import { useAppState } from '@/data/app-state';

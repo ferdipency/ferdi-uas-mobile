@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, ImageBackground, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 
 import { colors, Field, Page, PrimaryButton } from '@/components/recipe-ui';
 import { useAppState } from '@/data/app-state';
@@ -40,7 +41,7 @@ export default function RegisterScreen() {
       <View style={styles.hero}>
         <ImageBackground source={{ uri: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=1000&auto=format&fit=crop&q=85' }} resizeMode="cover" style={StyleSheet.absoluteFill} />
         <View style={styles.overlay} />
-        <Text style={styles.logo}>🍲</Text>
+        <Image source={require('@/assets/images/logo.png')} style={styles.logo} contentFit="contain" />
         <View><Text style={styles.welcome}>Gabung di dapur!</Text><Text style={styles.subWelcome}>Berbagi resep dengan semua</Text></View>
       </View>
       <Field label="Nama chef" value={name} onChangeText={setName} placeholder="Nama yang ingin ditampilkan" />
@@ -58,7 +59,7 @@ export default function RegisterScreen() {
 const styles = StyleSheet.create({
   hero: { height: 170, borderRadius: 24, overflow: 'hidden', flexDirection: 'row', alignItems: 'flex-end', padding: 18, gap: 12, marginBottom: 2, backgroundColor: colors.deepPurple },
   overlay: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(43, 16, 57, 0.6)' },
-  logo: { width: 48, height: 48, textAlign: 'center', textAlignVertical: 'center', borderRadius: 16, backgroundColor: colors.surface, overflow: 'hidden', fontSize: 24 },
+  logo: { width: 48, height: 48, padding: 5, borderRadius: 16, backgroundColor: colors.surface },
   welcome: { color: colors.white, fontSize: 21, fontWeight: '900' },
   subWelcome: { color: '#F5E9F7', fontSize: 12 },
   footer: { flexDirection: 'row', justifyContent: 'center' },

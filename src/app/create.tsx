@@ -7,6 +7,7 @@ import { CategoryChips, colors, Field, FoodImage, Page, PrimaryButton, TopBar } 
 import { useAppState } from '@/data/app-state';
 
 const difficulties = ['Easy', 'Medium', 'Hard'] as const;
+const poppins = { fontFamily: 'Poppins_400Regular' } as const;
 
 export default function CreateRecipeScreen() {
   const { setDraft, profileName, user, isConfigured } = useAppState();
@@ -129,27 +130,27 @@ export default function CreateRecipeScreen() {
 }
 
 const styles = StyleSheet.create({
-  stepLabel: { color: colors.muted, fontSize: 10, fontWeight: '800', letterSpacing: 0.6 },
+  stepLabel: { ...poppins, color: colors.muted, fontSize: 10, fontWeight: '800', letterSpacing: 0.6 },
   photo: { height: 150, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.lavender, borderRadius: 20, borderWidth: 1, borderColor: '#DDC7E4', borderStyle: 'dashed', gap: 5 },
-  photoGlyph: { color: colors.purple, fontSize: 30, fontWeight: '700' },
-  photoTitle: { color: colors.purple, fontWeight: '800', fontSize: 14 },
-  photoHint: { color: colors.muted, fontSize: 11 },
+  photoGlyph: { ...poppins, color: colors.purple, fontSize: 30, fontWeight: '700' },
+  photoTitle: { ...poppins, color: colors.purple, fontWeight: '800', fontSize: 14 },
+  photoHint: { ...poppins, color: colors.muted, fontSize: 11 },
   photoCaption: { alignItems: 'center', justifyContent: 'center', gap: 5, padding: 10, borderRadius: 16, backgroundColor: 'rgba(255, 249, 242, 0.88)' },
   formGroup: { gap: 9 },
-  label: { color: colors.text, fontSize: 13, fontWeight: '800' },
+  label: { ...poppins, color: colors.text, fontSize: 13, fontWeight: '800' },
   timeRow: { flexDirection: 'row', gap: 12 },
   timeField: { flex: 1, gap: 8 },
-  smallInput: { height: 48, borderRadius: 14, paddingHorizontal: 13, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, color: colors.text },
+  smallInput: { ...poppins, height: 48, borderRadius: 14, paddingHorizontal: 13, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, color: colors.text },
   servingRow: { flexDirection: 'row', alignItems: 'center', gap: 13, padding: 14, backgroundColor: colors.surface, borderRadius: 17 },
-  hint: { color: colors.muted, fontSize: 11 },
+  hint: { ...poppins, color: colors.muted, fontSize: 11 },
   counter: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.lavender, alignItems: 'center', justifyContent: 'center' },
   counterActive: { backgroundColor: colors.purple },
-  counterText: { color: colors.purple, fontWeight: '900', fontSize: 16 },
-  servings: { color: colors.text, fontWeight: '800', fontSize: 15 },
+  counterText: { ...poppins, color: colors.purple, fontWeight: '900', fontSize: 16 },
+  servings: { ...poppins, color: colors.text, fontWeight: '800', fontSize: 15 },
   difficultyRow: { flexDirection: 'row', gap: 8 },
   difficulty: { flex: 1, borderRadius: 14, backgroundColor: colors.surface, paddingVertical: 11, alignItems: 'center', borderWidth: 1, borderColor: colors.line },
   difficultyActive: { backgroundColor: colors.orange, borderColor: colors.orange },
-  difficultyText: { color: colors.muted, fontSize: 12, fontWeight: '700' },
+  difficultyText: { ...poppins, color: colors.muted, fontSize: 12, fontWeight: '700' },
   difficultyTextActive: { color: colors.white },
-  error: { color: colors.red, fontSize: 12, fontWeight: '600' },
+  error: { ...poppins, color: colors.red, fontSize: 12, fontWeight: '600' },
 });

@@ -7,6 +7,7 @@ import { CategoryChips, colors, Field, FoodImage, Page, PrimaryButton, TopBar } 
 import { useAppState } from '@/data/app-state';
 
 const difficultyLevels = ['Easy', 'Medium', 'Hard'] as const;
+const poppins = { fontFamily: 'Poppins_400Regular' } as const;
 
 export default function EditRecipeScreen() {
   const { draft, setDraft, deleteRecipe, user } = useAppState();
@@ -118,19 +119,19 @@ export default function EditRecipeScreen() {
 }
 
 const styles = StyleSheet.create({
-  stepLabel: { color: colors.muted, fontSize: 10, fontWeight: '800' },
+  stepLabel: { ...poppins, color: colors.muted, fontSize: 10, fontWeight: '800' },
   photo: { height: 130, alignItems: 'center', justifyContent: 'center', borderRadius: 20, backgroundColor: colors.lavender, overflow: 'hidden' },
-  photoTitle: { color: colors.white, fontSize: 13, fontWeight: '800', backgroundColor: 'rgba(53, 16, 71, 0.72)', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12 },
+  photoTitle: { ...poppins, color: colors.white, fontSize: 13, fontWeight: '800', backgroundColor: 'rgba(53, 16, 71, 0.72)', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12 },
   formGroup: { gap: 8 },
-  label: { color: colors.text, fontSize: 13, fontWeight: '800' },
+  label: { ...poppins, color: colors.text, fontSize: 13, fontWeight: '800' },
   timeRow: { flexDirection: 'row', gap: 12 },
   timeField: { flex: 1, gap: 8 },
-  smallInput: { height: 48, borderRadius: 14, paddingHorizontal: 13, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, color: colors.text },
+  smallInput: { ...poppins, height: 48, borderRadius: 14, paddingHorizontal: 13, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, color: colors.text },
   difficultyRow: { flexDirection: 'row', gap: 8 },
   difficulty: { flex: 1, borderRadius: 14, backgroundColor: colors.surface, paddingVertical: 11, alignItems: 'center', borderWidth: 1, borderColor: colors.line },
   difficultyActive: { backgroundColor: colors.orange, borderColor: colors.orange },
-  difficultyText: { color: colors.muted, fontSize: 12, fontWeight: '700' },
+  difficultyText: { ...poppins, color: colors.muted, fontSize: 12, fontWeight: '700' },
   difficultyTextActive: { color: colors.white },
-  delete: { color: colors.red, fontWeight: '800', padding: 10 },
-  error: { color: colors.red, fontSize: 13 },
+  delete: { ...poppins, color: colors.red, fontWeight: '800', padding: 10 },
+  error: { ...poppins, color: colors.red, fontSize: 13 },
 });

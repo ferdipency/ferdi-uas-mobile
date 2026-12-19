@@ -32,7 +32,7 @@ export const colors = {
   white: '#FFFFFF',
 };
 
-const font = { fontFamily: 'System' } as const;
+const font = { fontFamily: 'Poppins_400Regular' } as const;
 
 export function Page({ children, scroll = true, style, footer }: PropsWithChildren<{ scroll?: boolean; style?: StyleProp<ViewStyle>; footer?: React.ReactNode }>) {
   const content = scroll ? (
@@ -62,7 +62,17 @@ export function TopBar({ title, back = true, action }: { title: string; back?: b
   return (
     <View style={styles.topBar}>
       {back ? (
-        <Pressable onPress={() => router.back()} style={styles.backButton} accessibilityRole="button" accessibilityLabel="Kembali">
+        <Pressable
+          onPress={() => {
+            if (router.canGoBack()) {
+              router.back();
+            } else {
+              router.replace('/profile');
+            }
+          }}
+          style={styles.backButton}
+          accessibilityRole="button"
+          accessibilityLabel="Kembali">
           <Text style={styles.backGlyph}>‹</Text>
         </Pressable>
       ) : null}
@@ -151,20 +161,37 @@ export function RecipeCard({ recipe, horizontal = false }: { recipe: import('@/d
           <Text style={styles.categoryText}>{recipe.category.toUpperCase()}</Text>
           <Text style={styles.recipeTitle} numberOfLines={2}>{recipe.title}</Text>
           <Text style={styles.recipeMeta} numberOfLines={1}>oleh {recipe.author}</Text>
-          <Text style={styles.recipeMeta}>◷ {recipe.time} mnt · {recipe.difficulty}　★ {recipe.rating}</Text>
+          <View style={styles.recipeMetaRow}>
+            <Image source={require('@/assets/images/more-icon/waktu.png')} style={styles.recipeMetaIcon} contentFit="contain" />
+            <Text style={styles.recipeMeta}>{recipe.time} mnt · {recipe.difficulty}</Text>
+            <Image source={require('@/assets/images/more-icon/level.png')} style={styles.recipeMetaIcon} contentFit="contain" />
+            <Text style={styles.recipeMeta}>{recipe.rating}</Text>
+          </View>
         </View>
       </Pressable>
       <View style={styles.quickActions}>
         <Pressable onPress={() => {
           void toggleLike(recipe.id).catch((error: unknown) => Alert.alert('Tidak dapat memberi suka', error instanceof Error ? error.message : 'Silakan coba lagi.'));
         }} style={styles.quickAction} accessibilityRole="button" accessibilityLabel={`${liked ? 'Batal suka' : 'Suka'} ${recipe.title}`}>
-          <Text style={[styles.quickGlyph, liked && styles.likedGlyph]}>{liked ? '♥' : '♡'}</Text>
+          <Image
+            source={liked
+              ? require('@/assets/images/more-icon/after-like.png')
+              : require('@/assets/images/more-icon/before-like.png')}
+            style={styles.quickGlyph}
+            contentFit="contain"
+          />
           <Text style={styles.quickText}>{recipe.likes + (liked ? 1 : 0)}</Text>
         </Pressable>
         <Pressable onPress={() => {
           void toggleFavorite(recipe.id).catch((error: unknown) => Alert.alert('Tidak dapat menyimpan resep', error instanceof Error ? error.message : 'Silakan coba lagi.'));
         }} style={styles.quickAction} accessibilityRole="button" accessibilityLabel={`${saved ? 'Hapus bookmark' : 'Simpan'} ${recipe.title}`}>
-          <Text style={[styles.quickGlyph, saved && styles.savedGlyph]}>{saved ? '▣' : '▢'}</Text>
+          <Image
+            source={saved
+              ? require('@/assets/images/more-icon/after-simpan.png')
+              : require('@/assets/images/more-icon/before-simpan.png')}
+            style={styles.quickGlyph}
+            contentFit="contain"
+          />
         </Pressable>
       </View>
     </View>
@@ -188,25 +215,45 @@ export function SectionTitle({ title, action, onPress }: { title: string; action
   return (
     <View style={styles.sectionHeading}>
       <Text style={styles.sectionTitle}>{title}</Text>
-      {action ? <Pressable onPress={onPress}><Text style={styles.sectionAction}>{action} →</Text></Pressable> : null}
+      {action ? (
+        <Pressable onPress={onPress} style={styles.sectionActionWrap}>
+          <Text style={styles.sectionAction}>{action}</Text>
+          <Image source={require('@/assets/images/more-icon/panah.png')} style={styles.sectionActionIcon} contentFit="contain" />
+        </Pressable>
+      ) : null}
     </View>
   );
 }
 
+export function getBuiltinAvatarSource(source: string): number {
+  const number = Number(source.split(':')[1]);
+  const sources = [
+    require('@/assets/images/Wajah/PP Default.png'),
+    require('@/assets/images/Wajah/1.png'),
+    require('@/assets/images/Wajah/2.png'),
+    require('@/assets/images/Wajah/3.png'),
+    require('@/assets/images/Wajah/4.png'),
+    require('@/assets/images/Wajah/5.png'),
+    require('@/assets/images/Wajah/6.png'),
+    require('@/assets/images/Wajah/7.png'),
+    require('@/assets/images/Wajah/8.png'),
+  ];
+
+  return source === 'builtin:default'
+    ? sources[0]
+    : sources[number >= 1 && number <= 8 ? number : 0];
+}
+
 export function Avatar({ label, size = 44, source }: { label: string; size?: number; source?: string | null }) {
-  const builtinAvatars: Record<string, number> = {
-    'builtin:default': require('@/assets/images/Wajah/PP Default.png'),
-    'builtin:1': require('@/assets/images/Wajah/1.png'),
-    'builtin:2': require('@/assets/images/Wajah/2.png'),
-    'builtin:3': require('@/assets/images/Wajah/3.png'),
-    'builtin:4': require('@/assets/images/Wajah/4.png'),
-    'builtin:5': require('@/assets/images/Wajah/5.png'),
-    'builtin:6': require('@/assets/images/Wajah/6.png'),
-    'builtin:7': require('@/assets/images/Wajah/7.png'),
-    'builtin:8': require('@/assets/images/Wajah/8.png'),
-  };
   if (source?.startsWith('builtin:')) {
-    return <Image source={builtinAvatars[source] ?? builtinAvatars['builtin:default']} style={[{ width: size, height: size, borderRadius: size / 2 }]} contentFit="cover" />;
+    const builtinSource = getBuiltinAvatarSource(source);
+    return (
+      <Image
+        source={builtinSource}
+        style={[{ width: size, height: size, borderRadius: size / 2 }]}
+        contentFit="cover"
+      />
+    );
   }
   if (source) {
     return <Image source={{ uri: source }} style={[{ width: size, height: size, borderRadius: size / 2 }]} contentFit="cover" />;
@@ -266,9 +313,9 @@ const styles = StyleSheet.create({
   recipeMeta: { color: colors.muted, fontSize: 11, ...font },
   quickActions: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingLeft: 2 },
   quickAction: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 25 },
-  quickGlyph: { color: colors.muted, fontSize: 17 },
-  likedGlyph: { color: colors.red },
-  savedGlyph: { color: colors.orange },
+  recipeMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  recipeMetaIcon: { width: 13, height: 13 },
+  quickGlyph: { width: 17, height: 17 },
   quickText: { color: colors.muted, fontSize: 11, fontWeight: '700' },
   connectionNotice: { backgroundColor: '#FFF7E8', borderWidth: 1, borderColor: '#F3D7A7', borderRadius: 18, padding: 14, gap: 7 },
   connectionTitle: { color: colors.text, fontSize: 14, fontWeight: '900' },
@@ -283,6 +330,8 @@ const styles = StyleSheet.create({
   sectionHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   sectionTitle: { color: colors.text, fontSize: 18, fontWeight: '800', ...font },
   sectionAction: { color: colors.purple, fontSize: 12, fontWeight: '700', ...font },
+  sectionActionWrap: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  sectionActionIcon: { width: 14, height: 14 },
   avatar: { backgroundColor: colors.lavender, alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: colors.purple, fontWeight: '800', fontSize: 14, ...font },
   emptyState: { alignItems: 'center', paddingHorizontal: 28, paddingVertical: 60, gap: 10 },
